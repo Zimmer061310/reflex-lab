@@ -2,6 +2,8 @@
 
 A polished, self-contained visual reaction time test that runs entirely in your browser. Five rounds per session, millisecond timing, instant feedback, a progress chart, and a private session log — with no build step, no dependencies, no accounts, and no network requests.
 
+**Live demo:** [zimmer061310.github.io/reflex-lab](https://zimmer061310.github.io/reflex-lab/)
+
 ![Reflex Lab — reaction time tester](assets/preview.png)
 
 *Preview with sample history stored locally.*
