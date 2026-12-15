@@ -1,0 +1,9 @@
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Python caches from the optional local server
+__pycache__/
+*.pyc

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A clean, five-round reaction time test that runs entirely in your browser. No sign-up, no uploads, no distractions.">
+  <meta name="theme-color" content="#f3efe5">
+  <title>Reflex Lab — Reaction Time Tester</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2313140f'/%3E%3Cpath d='M18.5 5.5 9.5 17.5h6l-1.6 9 9.6-12.6h-6.2l1.2-8.4Z' fill='%23c7f73c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#arena">Skip to the test</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="Reflex Lab — reload page">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <path d="M18.5 5.5 9.5 17.5h6l-1.6 9 9.6-12.6h-6.2l1.2-8.4Z" fill="#c7f73c"></path>
+        </svg>
+        <span class="brand-name">reflex<span class="brand-dot">.</span></span>
+        <span class="brand-tag">Lab</span>
+      </a>
+
+      <div class="header-actions">
+        <span class="privacy-chip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          Local only
+        </span>
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" aria-label="Sound cue at GO">
+          <svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+            <path d="m16 9 5 6m0-6-5 6"></path>
+          </svg>
+          <svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path>
+          </svg>
+          <span class="sound-label" id="sound-label">Sound off</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Reaction time tester <span class="eyebrow-slash" aria-hidden="true">/</span> 5 rounds</p>
+        <h1 id="page-title">Test your <em>reflexes.</em><br>Beat your best.</h1>
+      </div>
+      <div class="hero-side">
+        <p>Click, tap, or hit <kbd>Space</kbd> the instant the panel turns lime. We&rsquo;ll time every round to the millisecond and keep your progress on this device.</p>
+        <p class="hero-bench"><span class="bench-line" aria-hidden="true"></span> Human average <strong>273&thinsp;ms</strong></p>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Reaction time test">
+      <!-- ── Test arena ───────────────────────────────────────────── -->
+      <section class="arena" id="arena" data-phase="idle" tabindex="-1" aria-label="Reaction test arena">
+        <div class="arena-chrome">
+          <span class="arena-chrome-label"><span class="chrome-dot" aria-hidden="true"></span> Test arena</span>
+          <div class="arena-chrome-right">
+            <span class="chrome-round" id="chrome-round">5 rounds</span>
+            <span class="pips" id="arena-pips" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </span>
+          </div>
+        </div>
+
+        <div class="arena-stage">
+          <!-- Idle -->
+          <div class="panel panel--idle" data-panel="idle" role="group" aria-labelledby="idle-title">
+            <p class="panel-kicker">Visual reaction test</p>
+            <h2 class="panel-title" id="idle-title">Ready when you are.</h2>
+            <p class="panel-copy">Five rounds. One simple rule: wait for the lime, then click as fast as you can. Too early and the round restarts.</p>
+            <div class="panel-actions">
+              <button type="button" class="btn btn--primary" data-action="start" id="start-btn">
+                <span>Start test</span>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </span>
+              </button>
+              <span class="key-hint"><kbd>Space</kbd> to start</span>
+            </div>
+          </div>
+
+          <!-- Waiting -->
+          <div class="panel panel--waiting" data-panel="waiting" role="group" aria-labelledby="waiting-title" hidden>
+            <p class="panel-kicker">Round <span id="wait-round">1</span> of 5</p>
+            <h2 class="wait-title" id="waiting-title">Wait for green.</h2>
+            <p class="wait-copy">Hold steady. The panel will flip the moment it&rsquo;s time.</p>
+            <div class="wait-hint"><kbd>Space</kbd> or click when it turns lime</div>
+          </div>
+
+          <!-- Go -->
+          <div class="panel panel--go" data-panel="go" role="group" aria-labelledby="go-title" hidden>
+            <h2 class="go-title" id="go-title">GO!</h2>
+            <p class="go-copy" aria-hidden="true">Click now</p>
+          </div>
+
+          <!-- Too soon -->
+          <div class="panel panel--tooSoon" data-panel="tooSoon" role="group" aria-labelledby="toosoon-title" hidden>
+            <div class="foul-mark" aria-hidden="true"><span>!</span></div>
+            <p class="panel-kicker">False start</p>
+            <h2 class="panel-title" id="toosoon-title">Too soon!</h2>
+            <p class="panel-copy">You clicked before the green. That round doesn&rsquo;t count &mdash; shake it off and go again.</p>
+            <div class="panel-actions">
+              <button type="button" class="btn btn--primary" data-action="retry">
+                <span>Try again</span>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0-14.8-4.2L3 9M3 4v5h5M4 13a8.1 8.1 0 0 0 14.8 4.2L21 15M21 20v-5h-5"></path></svg>
+                </span>
+              </button>
+              <span class="key-hint"><kbd>Space</kbd> to retry</span>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="panel panel--result" data-panel="result" role="group" aria-labelledby="result-kicker" hidden>
+            <p class="panel-kicker" id="result-kicker">Round 1 of 5 &middot; Result</p>
+            <div class="result-lockup">
+              <span class="result-value" id="result-value">247</span>
+              <span class="result-unit">ms</span>
+            </div>
+            <div class="result-tags">
+              <span class="rating-pill" id="result-rating">Sharp</span>
+              <span class="pb-pill" id="result-pb" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9L6.6 20l1-6.1L3.2 9.5l6.1-.9L12 3Z"></path></svg>
+                New personal best
+              </span>
+            </div>
+            <p class="result-compare" id="result-compare">26 ms faster than the 273 ms human average.</p>
+            <div class="panel-actions">
+              <button type="button" class="btn btn--primary" data-action="next" id="next-btn">
+                <span id="result-cta-label">Next round</span>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </span>
+              </button>
+              <span class="key-hint"><kbd>Space</kbd> to continue</span>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="panel panel--summary" data-panel="summary" role="group" aria-labelledby="summary-title" hidden>
+            <p class="panel-kicker">Session complete &middot; 5 rounds</p>
+            <h2 class="summary-title" id="summary-title">Sharp run.</h2>
+            <div class="summary-hero">
+              <div class="summary-avg-wrap">
+                <span class="summary-avg" id="summary-avg">241</span>
+                <span class="summary-unit">ms<br><span>avg</span></span>
+              </div>
+              <div class="summary-verdict">
+                <span class="rating-pill" id="summary-rating">Sharp</span>
+                <p id="summary-compare">32 ms faster than the 273 ms human average.</p>
+              </div>
+            </div>
+            <dl class="summary-stats">
+              <div>
+                <dt>Best round</dt>
+                <dd id="summary-best">218 ms</dd>
+              </div>
+              <div>
+                <dt>Consistency</dt>
+                <dd id="summary-consistency">&plusmn; 18 ms</dd>
+              </div>
+              <div>
+                <dt>False starts</dt>
+                <dd id="summary-fouls">0</dd>
+              </div>
+            </dl>
+            <div class="summary-rounds" id="summary-rounds" role="list" aria-label="Round times in milliseconds"></div>
+            <div class="panel-actions summary-actions">
+              <button type="button" class="btn btn--primary" data-action="new-session" id="new-session-btn">
+                <span>New session</span>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0-14.8-4.2L3 9M3 4v5h5M4 13a8.1 8.1 0 0 0 14.8 4.2L21 15M21 20v-5h-5"></path></svg>
+                </span>
+              </button>
+              <button type="button" class="btn btn--ghost" data-action="done">Back to start</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Sidebar ──────────────────────────────────────────────── -->
+      <div class="sidebar" role="region" aria-label="Session statistics">
+        <section class="card session-card" aria-labelledby="session-heading">
+          <div class="card-head">
+            <div>
+              <p class="overline">Current session</p>
+              <h2 class="card-title" id="session-heading">Five-round run</h2>
+            </div>
+            <span class="count-badge" id="session-count">0 / 5</span>
+          </div>
+
+          <ol class="round-list" id="round-list" aria-label="Rounds in this session">
+            <li class="round-row is-ready" data-round="0">
+              <span class="round-num">01</span>
+              <span class="round-status"><span class="round-dot" aria-hidden="true"></span><span data-role="label">Ready</span></span>
+              <span class="round-value" data-role="value">&mdash;</span>
+            </li>
+            <li class="round-row" data-round="1">
+              <span class="round-num">02</span>
+              <span class="round-status"><span class="round-dot" aria-hidden="true"></span><span data-role="label">Pending</span></span>
+              <span class="round-value" data-role="value">&mdash;</span>
+            </li>
+            <li class="round-row" data-round="2">
+              <span class="round-num">03</span>
+              <span class="round-status"><span class="round-dot" aria-hidden="true"></span><span data-role="label">Pending</span></span>
+              <span class="round-value" data-role="value">&mdash;</span>
+            </li>
+            <li class="round-row" data-round="3">
+              <span class="round-num">04</span>
+              <span class="round-status"><span class="round-dot" aria-hidden="true"></span><span data-role="label">Pending</span></span>
+              <span class="round-value" data-role="value">&mdash;</span>
+            </li>
+            <li class="round-row" data-round="4">
+              <span class="round-num">05</span>
+              <span class="round-status"><span class="round-dot" aria-hidden="true"></span><span data-role="label">Pending</span></span>
+              <span class="round-value" data-role="value">&mdash;</span>
+            </li>
+          </ol>
+
+          <dl class="session-totals">
+            <div>
+              <dt>Average</dt>
+              <dd id="session-avg">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Best</dt>
+              <dd id="session-best">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Fouls</dt>
+              <dd id="session-fouls">0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card best-card" aria-labelledby="best-heading">
+          <div class="best-top">
+            <div>
+              <p class="overline overline--light">Personal best</p>
+              <h2 class="sr-only" id="best-heading">Personal best</h2>
+            </div>
+            <span class="local-pill">
+              <span class="local-dot" aria-hidden="true"></span>
+              On this device
+            </span>
+          </div>
+          <div class="best-value">
+            <span id="all-best">&mdash;</span>
+            <span class="best-unit" id="all-best-unit">ms</span>
+          </div>
+          <p class="best-caption" id="best-caption">Your fastest single round. Finish a session to set your first mark.</p>
+          <dl class="best-meta">
+            <div>
+              <dt>Overall avg</dt>
+              <dd id="all-avg">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Sessions</dt>
+              <dd id="all-sessions">0</dd>
+            </div>
+            <div>
+              <dt>Rounds</dt>
+              <dd id="all-rounds">0</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <!-- ── Trend + history ───────────────────────────────────────── -->
+    <section class="lower-grid" aria-label="Progress and history">
+      <section class="card chart-card" aria-labelledby="chart-heading">
+        <div class="card-head">
+          <div>
+            <p class="overline">Trend</p>
+            <h2 class="card-title" id="chart-heading" tabindex="-1">Your progress</h2>
+          </div>
+          <span class="card-chip" id="chart-chip" hidden>Last 12 sessions</span>
+        </div>
+
+        <div class="chart-empty" id="chart-empty">
+          <svg class="chart-illustration" viewBox="0 0 240 104" aria-hidden="true">
+            <path class="illus-grid" d="M12 84h216M12 56h216M12 28h216"></path>
+            <path class="illus-dash" d="M12 42h216"></path>
+            <path class="illus-line" d="M28 76 C 54 72, 66 62, 90 64 S 132 48, 156 44 S 190 32, 212 26"></path>
+            <circle class="illus-dot illus-dot--hollow" cx="28" cy="76" r="5"></circle>
+            <circle class="illus-dot illus-dot--hollow" cx="90" cy="64" r="5"></circle>
+            <circle class="illus-dot illus-dot--hollow" cx="156" cy="44" r="5"></circle>
+            <circle class="illus-dot illus-dot--solid" cx="212" cy="26" r="7"></circle>
+          </svg>
+          <p class="empty-title">No trend yet</p>
+          <p class="empty-copy">Finish your first five-round session and your progress will start showing up here.</p>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap" hidden>
+          <svg id="chart" viewBox="0 0 720 280" role="img" aria-labelledby="chart-svg-title chart-svg-desc">
+            <title id="chart-svg-title">Session average reaction time</title>
+            <desc id="chart-svg-desc">A line chart of your average reaction time for recent sessions, compared with the 273 millisecond human average.</desc>
+            <g id="chart-plot"></g>
+          </svg>
+        </div>
+
+        <div class="card-foot chart-foot">
+          <span class="legend-item"><span class="legend-dot" aria-hidden="true"></span> Session average</span>
+          <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span> Human average &middot; 273 ms</span>
+          <span class="foot-spacer"></span>
+          <span class="foot-note">Lower is faster</span>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="card-head">
+          <div>
+            <p class="overline">Log</p>
+            <h2 class="card-title" id="history-heading" tabindex="-1">Recent sessions</h2>
+          </div>
+          <span class="card-chip" id="history-count">0 saved</span>
+        </div>
+
+        <div class="history-empty" id="history-empty">
+          <div class="history-empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v5l3.2 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>
+          </div>
+          <p class="empty-title">Nothing saved yet</p>
+          <p class="empty-copy">Complete all five rounds of a session and it will be logged here automatically.</p>
+        </div>
+
+        <ol class="history-list" id="history-list" aria-label="Recent sessions, newest first" hidden></ol>
+
+        <div class="card-foot history-foot">
+          <span class="foot-note" id="history-footnote">Saved in this browser only</span>
+          <button type="button" class="text-button" id="clear-history" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"></path></svg>
+            Clear history
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        Everything stays in this browser. Your results are saved locally and never uploaded.
+      </p>
+      <p class="footer-keys"><kbd>Space</kbd> Start &middot; react &middot; continue</p>
+    </footer>
+  </main>
+
+  <dialog class="confirm-dialog" id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-desc">
+    <form method="dialog" class="dialog-body">
+      <span class="dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"></path></svg>
+      </span>
+      <p class="overline">Clear history</p>
+      <h2 id="clear-title">Delete all saved sessions?</h2>
+      <p id="clear-desc">This removes your personal best, progress chart, and session log from this browser. It can&rsquo;t be undone.</p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn-dialog btn-dialog--quiet" value="cancel" autofocus>Keep my data</button>
+        <button type="button" class="btn-dialog btn-dialog--danger" id="confirm-clear">Delete everything</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="sr-only" id="sr-announcer" aria-live="assertive" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript-note">Reflex Lab needs JavaScript to run the stopwatch. Please enable JavaScript and reload the page.</div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
